@@ -1,0 +1,18 @@
+[project]
+name = "odinsam-imageload"
+description = "Load, scale, and VAE-encode an image. Outputs positive conditioning and latent."
+version = "0.1.0"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+dependencies = []
+classifiers = [
+    "Operating System :: OS Independent",
+]
+
+[project.urls]
+Repository = "https://github.com/odinGitGmail/ComfyUI-Odinsam-ImageLoad"
+
+[tool.comfy]
+PublisherId = "odinsam-cn"
+DisplayName = "OdinSam ImageLoad"
+includes = []
