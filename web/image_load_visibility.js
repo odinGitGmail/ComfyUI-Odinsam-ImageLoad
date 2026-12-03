@@ -39,6 +39,57 @@ const MATCH_INPUTS = [
     { name: "match_mask", type: "MASK" },
 ];
 
+/** 显示名。界面读 widget.label，不读内部名。和 nodes.py 的 KIT labels 保持一致。 */
+const LABELS = {
+    image: "图像",
+    scale_mode: "缩放方式",
+    scale_method: "缩放算法",
+    megapixels: "像素数量",
+    resolution_steps: "分辨率步数",
+    multiplier: "倍数",
+    width: "宽度",
+    height: "高度",
+    longer_size: "最长边",
+    shorter_size: "最短边",
+    multiple: "倍数对齐",
+    crop: "裁切",
+    vae: "VAE",
+    conditioning: "条件",
+    match: "匹配图像",
+    match_mask: "匹配遮罩",
+};
+
+/** 算法值仍是官方英文名，这里只改下拉里看到的字。lanczos 不用翻译插件那条误译。 */
+const METHOD_LABELS = {
+    "nearest-exact": "最近邻",
+    bilinear: "双线性",
+    area: "区域",
+    bicubic: "双三次",
+    lanczos: "Lanczos",
+};
+
+/**
+ * @param {object} node
+ */
+function applyLabels(node) {
+    for (const widget of node.widgets || []) {
+        const text = LABELS[widget?.name];
+        if (!text) continue;
+        widget.label = text;
+        widget.displayLabel = text;
+    }
+    for (const input of node.inputs || []) {
+        const text = LABELS[input?.name];
+        if (!text) continue;
+        input.label = text;
+        input.displayLabel = text;
+    }
+    const method = (node.widgets || []).find((widget) => widget?.name === "scale_method");
+    if (!method) return;
+    method.options = method.options || {};
+    method.options.getOptionLabel = (value) => METHOD_LABELS[value] || value;
+}
+
 /**
  * @param {object} widget
  * @param {boolean} shown
@@ -118,6 +169,7 @@ function applyScaleVisibility(node) {
         setWidgetShown(widget, shown.has(name));
     }
     syncMatchInputs(node, mode === MODE_MATCH);
+    applyLabels(node);
     node.setDirtyCanvas?.(true, true);
 }
 
@@ -144,6 +196,7 @@ function setupNode(node) {
     const typeName = node.comfyClass || node.type;
     if (typeName !== "ImageLoad") return;
     bindScaleMode(node);
+    applyLabels(node);
     applyScaleVisibility(node);
     if (node.__ilScaleRetry) return;
     node.__ilScaleRetry = true;
